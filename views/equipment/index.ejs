@@ -1,0 +1,114 @@
+<%- include('../partials/header') %>
+
+<section class="stats">
+  <div>Razem: <strong><%= stats.total %></strong></div>
+  <div>Dostępne: <strong><%= stats.available %></strong> (<%= stats.availabilityPercent %>%)</div>
+  <div>Wypożyczone: <strong><%= stats.rented %></strong></div>
+  <div>W serwisie: <strong><%= stats.inService %></strong></div>
+  <div>Suma stawek kar: <strong><%= stats.totalDailyPenaltyRate %> zł/dzień</strong></div>
+</section>
+
+<% if (stats.byCategory.length) { %>
+  <ul class="categories">
+    <% stats.byCategory.forEach(c => { %>
+      <li><%= c.category %>: <strong><%= c.count %></strong></li>
+    <% }) %>
+  </ul>
+<% } %>
+
+<% if (errors.length) { %>
+  <ul class="errors">
+    <% errors.forEach(e => { %><li><%= e %></li><% }) %>
+  </ul>
+<% } %>
+
+<h2>Lista sprzętu</h2>
+<ul class="equipment-list">
+  <% items.forEach(item => { %>
+    <li>
+      <div class="equipment-info">
+        <div>
+          <a href="/equipment/<%= item.id %>"><strong><%= item.name %></strong></a>
+          <span class="badge badge-<%= item.status %>"><%= statusLabels[item.status] %></span>
+        </div>
+        <div class="equipment-meta">
+          QR: <code><%= item.qrCode %></code> · Kategoria: <%= item.category %> · Punkt: <%= item.pickupPoint %> · Kara: <%= item.dailyPenaltyRate %> zł/dzień
+          <% if (item.borrower) { %>
+            · Wypożyczający: <strong><%= item.borrower %></strong>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="equipment-actions">
+        <a class="btn secondary" href="/equipment/<%= item.id %>/edit">Edytuj</a>
+
+        <% if (item.status === 'DOSTEPNY') { %>
+          <form method="post" action="/equipment/<%= item.id %>/rent">
+            <input name="borrower" placeholder="Wypożyczający" aria-label="Wypożyczający">
+            <button type="submit">Wypożycz</button>
+          </form>
+        <% } %>
+
+        <% if (item.status === 'WYPOZYCZONY') { %>
+          <form method="post" action="/equipment/<%= item.id %>/return">
+            <button type="submit">Zwróć</button>
+          </form>
+        <% } %>
+
+        <form method="post" action="/equipment/<%= item.id %>/delete">
+          <button type="submit" class="danger">Usuń</button>
+        </form>
+      </div>
+    </li>
+  <% }) %>
+</ul>
+
+<h2>Dodaj nowy sprzęt</h2>
+<form method="post" action="/equipment" class="equipment-form">
+  <label>
+    Nazwa modelu
+    <input name="name" value="<%= values.name ?? '' %>" placeholder="np. Laptop Dell Latitude 5440">
+  </label>
+  <label>
+    Kod QR
+    <input name="qrCode" value="<%= values.qrCode ?? '' %>" placeholder="np. UWS-LAP-025">
+  </label>
+  <label>
+    Kategoria
+    <select name="category">
+      <option value="">wybierz kategorię</option>
+      <% categories.forEach(cat => { %>
+        <option value="<%= cat %>" <%= String(values.category ?? '') === String(cat) ? 'selected' : '' %>><%= cat %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label>
+    Punkt odbioru
+    <input name="pickupPoint" value="<%= values.pickupPoint ?? '' %>" placeholder="np. B-104">
+  </label>
+  <label>
+    Stawka kary (zł/dzień)
+    <input name="dailyPenaltyRate" value="<%= values.dailyPenaltyRate ?? '' %>" placeholder="np. 15.5">
+  </label>
+  <label>
+    Status
+    <select name="status">
+      <% statuses.forEach(st => { %>
+        <option value="<%= st %>" <%= String(values.status ?? 'DOSTEPNY') === String(st) ? 'selected' : '' %>><%= statusLabels[st] %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label>
+    Wypożyczający (gdy wypożyczony)
+    <input name="borrower" value="<%= values.borrower ?? '' %>" placeholder="np. Jan Kowalski">
+  </label>
+  <button type="submit">Dodaj</button>
+</form>
+
+<div class="reset-section">
+  <form method="post" action="/equipment/reset">
+    <button type="submit" class="subtle">Przywróć stan początkowy</button>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,55 @@
+<%- include('../partials/header') %>
+
+<section class="card">
+  <h2>
+    <%= item.name %>
+    <span class="badge badge-<%= item.status %>"><%= statusLabels[item.status] %></span>
+  </h2>
+
+  <dl class="detail-list">
+    <dt>ID</dt>
+    <dd><%= item.id %></dd>
+
+    <dt>Kod QR</dt>
+    <dd><code><%= item.qrCode %></code></dd>
+
+    <dt>Kategoria</dt>
+    <dd><%= item.category %></dd>
+
+    <dt>Punkt odbioru</dt>
+    <dd><%= item.pickupPoint %></dd>
+
+    <dt>Dzienna stawka kary</dt>
+    <dd><%= item.dailyPenaltyRate %> zł/dzień</dd>
+
+    <dt>Status</dt>
+    <dd><%= statusLabels[item.status] %> (<%= item.status %>)</dd>
+
+    <dt>Wypożyczający</dt>
+    <dd><%= item.borrower ?? '—' %></dd>
+  </dl>
+
+  <div class="equipment-actions">
+    <a class="btn secondary" href="/equipment">Powrót do listy</a>
+    <a class="btn" href="/equipment/<%= item.id %>/edit">Edytuj</a>
+
+    <% if (item.status === 'DOSTEPNY') { %>
+      <form method="post" action="/equipment/<%= item.id %>/rent">
+        <input name="borrower" placeholder="Wypożyczający" aria-label="Wypożyczający">
+        <button type="submit">Wypożycz</button>
+      </form>
+    <% } %>
+
+    <% if (item.status === 'WYPOZYCZONY') { %>
+      <form method="post" action="/equipment/<%= item.id %>/return">
+        <button type="submit">Zwróć</button>
+      </form>
+    <% } %>
+
+    <form method="post" action="/equipment/<%= item.id %>/delete">
+      <button type="submit" class="danger">Usuń</button>
+    </form>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

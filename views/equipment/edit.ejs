@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+
+<h2>Edycja sprzętu: <%= item.name %></h2>
+
+<% if (errors.length) { %>
+  <ul class="errors">
+    <% errors.forEach(e => { %><li><%= e %></li><% }) %>
+  </ul>
+<% } %>
+
+<form method="post" action="/equipment/<%= item.id %>/edit" class="equipment-form">
+  <label>
+    Nazwa modelu
+    <input name="name" value="<%= values.name ?? '' %>">
+  </label>
+  <label>
+    Kod QR
+    <input name="qrCode" value="<%= values.qrCode ?? '' %>">
+  </label>
+  <label>
+    Kategoria
+    <select name="category">
+      <option value="">wybierz kategorię</option>
+      <% categories.forEach(cat => { %>
+        <option value="<%= cat %>" <%= String(values.category ?? '') === String(cat) ? 'selected' : '' %>><%= cat %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label>
+    Punkt odbioru
+    <input name="pickupPoint" value="<%= values.pickupPoint ?? '' %>">
+  </label>
+  <label>
+    Stawka kary (zł/dzień)
+    <input name="dailyPenaltyRate" value="<%= values.dailyPenaltyRate ?? '' %>">
+  </label>
+  <label>
+    Status
+    <select name="status">
+      <% statuses.forEach(st => { %>
+        <option value="<%= st %>" <%= String(values.status ?? '') === String(st) ? 'selected' : '' %>><%= statusLabels[st] %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label>
+    Wypożyczający (gdy wypożyczony)
+    <input name="borrower" value="<%= values.borrower ?? '' %>">
+  </label>
+  <button type="submit">Zapisz zmiany</button>
+  <a class="btn secondary" href="/equipment/<%= item.id %>">Anuluj</a>
+</form>
+
+<%- include('../partials/footer') %>

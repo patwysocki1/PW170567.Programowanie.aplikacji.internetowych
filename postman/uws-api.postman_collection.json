@@ -1,0 +1,217 @@
+{
+  "info": {
+    "name": "UWS - Uczelniana Wypozyczalnia Sprzetu API",
+    "_postman_id": "9f6b1b5e-3a45-4c6e-9c0e-170567000001",
+    "description": "Kolekcja API JSON dla projektu zaliczeniowego PAI-MVC (Uczelniana Wypożyczalnia Sprzętu).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Lista sprzętu (GET 200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "equipment"]
+        }
+      }
+    },
+    {
+      "name": "2. Statystyki katalogu (GET 200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment/stats",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "equipment", "stats"]
+        }
+      }
+    },
+    {
+      "name": "3. Szczegóły sprzętu id=1 (GET 200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "equipment", "1"]
+        }
+      }
+    },
+    {
+      "name": "4. Brakujący sprzęt id=999 (GET 404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment/999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "equipment", "999"]
+        }
+      }
+    },
+    {
+      "name": "5. Dodaj sprzęt (POST 201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Mikrofon Shure SM7B\",\n  \"qrCode\": \"UWS-AUD-099\",\n  \"category\": \"Audio\",\n  \"pickupPoint\": \"C-012\",\n  \"dailyPenaltyRate\": 18.5,\n  \"status\": \"DOSTEPNY\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "equipment"]
+        }
+      }
+    },
+    {
+      "name": "6. Błąd walidacji przy dodawaniu (POST 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"x\",\n  \"qrCode\": \"?\",\n  \"category\": \"Nieznana\",\n  \"pickupPoint\": \"\",\n  \"dailyPenaltyRate\": 500\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "equipment"]
+        }
+      }
+    },
+    {
+      "name": "7. Edytuj sprzęt id=7 (PUT 200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Mikrofon Shure SM7B + statyw\",\n  \"qrCode\": \"UWS-AUD-099\",\n  \"category\": \"Audio\",\n  \"pickupPoint\": \"C-012\",\n  \"dailyPenaltyRate\": 20,\n  \"status\": \"DOSTEPNY\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment/7",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "equipment", "7"]
+        }
+      }
+    },
+    {
+      "name": "8. Wypożycz sprzęt id=7 (POST 200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"borrower\": \"Jan Kowalski (s170567)\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment/7/rent",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "equipment", "7", "rent"]
+        }
+      }
+    },
+    {
+      "name": "9. Ponowne wypożyczenie id=7 (POST 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"borrower\": \"Druga Osoba\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment/7/rent",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "equipment", "7", "rent"]
+        }
+      }
+    },
+    {
+      "name": "10. Próba usunięcia wypożyczonego id=7 (DELETE 400)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment/7",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "equipment", "7"]
+        }
+      }
+    },
+    {
+      "name": "11. Zwrot sprzętu id=7 (POST 200)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment/7/return",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "equipment", "7", "return"]
+        }
+      }
+    },
+    {
+      "name": "12. Usunięcie dostępnego sprzętu id=7 (DELETE 204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment/7",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "equipment", "7"]
+        }
+      }
+    },
+    {
+      "name": "13. Przywróć stan początkowy (POST 200)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment/reset",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "equipment", "reset"]
+        }
+      }
+    }
+  ]
+}
